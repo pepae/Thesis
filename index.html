@@ -36,11 +36,12 @@ body { background: #F9F8F5; font-family: 'Inter', sans-serif; color: #151413; }
 ::-webkit-scrollbar-thumb { background: #D8D5CC; border-radius: 3px; }
 .chat-bubble-user { background: #1B2A41; color: #fff; border-radius: 12px 12px 0 12px; }
 .chat-bubble-agent { background: #FFFFFF; border: 1px solid #E8E5DC; border-radius: 12px 12px 12px 0; }
-.section-label { font-family: 'Roboto Mono', monospace; font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.1em; color: #9A9589; }
+.section-label { font-family: 'Roboto Mono', monospace; font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.1em; color: #9A9589; }
 .tab-btn { padding: 8px 0; font-size: 0.8125rem; font-weight: 500; border-bottom: 2px solid transparent; transition: all .15s; color: #9A9589; cursor: pointer; white-space: nowrap; }
-.tab-btn.active { border-bottom-color: #2C2A29; color: #151413; }
-.tag { display: inline-flex; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 0.63rem; padding: 2px 7px; border-radius: 3px; }
-.card { background: #FFFFFF; border: 1px solid #E8E5DC; border-radius: 4px; }
+.tab-btn.active { border-bottom-color: #151413; color: #151413; }
+.tab-btn:not(.active):hover { color: #2C2A29; }
+.tag { display: inline-flex; align-items: center; font-family: 'Roboto Mono', monospace; font-size: 0.625rem; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+.card { background: #FFFFFF; border: 1px solid #E8E5DC; border-radius: 5px; }
 @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
 .pulse-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
 .pulse-green { background: #2D4A3E; animation: blink 2s infinite; }
@@ -53,15 +54,13 @@ body { background: #F9F8F5; font-family: 'Inter', sans-serif; color: #151413; }
 <header class="shrink-0 bg-white border-b border-thin flex items-center justify-between px-6 h-12 z-10">
   <div class="flex items-center gap-8">
     <button @click="view='home'; activeThesis=null"
-            class="font-serif font-bold text-xl text-graphite tracking-tight hover:text-forest transition-colors">
+            class="font-serif font-bold text-xl text-graphite tracking-tight hover:text-forest transition-colors select-none">
       Thesis
     </button>
+    <div class="w-px h-4 bg-stone"></div>
     <nav class="flex items-center gap-6">
-      <button @click="view='home'; activeThesis=null"
-              :class="view !== 'txn' ? 'text-ink font-semibold' : 'text-gray-400 hover:text-ink'"
-              class="text-sm transition-colors">Theses</button>
       <button @click="view='txn'; activeThesis=null"
-              :class="view === 'txn' ? 'text-ink font-semibold' : 'text-gray-400 hover:text-ink'"
+              :class="view === 'txn' ? 'text-ink font-medium' : 'text-gray-400 hover:text-ink'"
               class="text-sm transition-colors flex items-center gap-1.5">
         <i class="ph ph-arrows-left-right"></i>
         Transaction Agent
@@ -70,8 +69,8 @@ body { background: #F9F8F5; font-family: 'Inter', sans-serif; color: #151413; }
     </nav>
   </div>
   <div class="flex items-center gap-4">
-    <span class="text-xs font-mono text-gray-400 flex items-center gap-1">
-      <i class="ph ph-robot text-base"></i> 2 agents running
+    <span class="text-xs font-mono text-gray-400 flex items-center gap-1.5">
+      <span class="pulse-dot pulse-green" style="margin:0"></span> 2 agents running
     </span>
     <div class="w-7 h-7 rounded-full bg-forest text-white flex items-center justify-center font-serif italic text-sm select-none">A</div>
   </div>
@@ -79,18 +78,21 @@ body { background: #F9F8F5; font-family: 'Inter', sans-serif; color: #151413; }
 
 <!-- ═══════════════════ HOME VIEW ═══════════════════ -->
 <div x-show="view === 'home'" class="flex-1 overflow-y-auto">
-  <div class="max-w-5xl mx-auto px-8 py-8">
-    <div class="flex items-end justify-between mb-8">
+  <div class="max-w-5xl mx-auto px-8 pt-10 pb-12">
+
+    <!-- Page header -->
+    <div class="flex items-center justify-between mb-8">
       <div>
-        <h1 class="font-serif text-3xl text-graphite mb-1">Active Investigations</h1>
-        <p class="text-sm text-gray-500">Each thesis is a living research agent. Click to open its workspace.</p>
+        <div class="section-label mb-2">Active Investigations</div>
+        <h1 class="font-serif text-3xl text-graphite leading-tight">Your research agents</h1>
       </div>
-      <button class="flex items-center gap-2 bg-graphite text-ivory text-sm font-medium px-4 py-2 rounded hover:bg-ink transition-colors">
+      <button class="flex items-center gap-2 bg-graphite text-ivory text-sm font-medium px-4 py-2.5 rounded hover:bg-ink transition-colors">
         <i class="ph ph-plus"></i> New thesis
       </button>
     </div>
 
-    <div class="grid grid-cols-3 gap-5">
+    <!-- Thesis cards -->
+    <div class="grid grid-cols-3 gap-5 mb-8">
       <template x-for="(t, idx) in theses" :key="idx">
         <button @click="openThesis(idx)"
                 class="card text-left p-5 hover:shadow-md transition-all hover:-translate-y-0.5 cursor-pointer group">
@@ -101,23 +103,23 @@ body { background: #F9F8F5; font-family: 'Inter', sans-serif; color: #151413; }
               <span x-text="t.agentStatus"></span>
             </span>
           </div>
-          <h2 class="font-serif text-[1.1rem] text-graphite leading-snug mb-2 group-hover:text-forest transition-colors" x-text="t.title"></h2>
-          <p class="text-xs text-gray-500 leading-relaxed mb-4 line-clamp-2 italic" x-text="t.prompt"></p>
+          <h2 class="font-serif text-lg leading-snug mb-2 text-graphite group-hover:text-forest transition-colors" x-text="t.title"></h2>
+          <p class="text-xs text-gray-500 leading-relaxed mb-5 line-clamp-2" x-text="t.prompt"></p>
           <div class="flex justify-between items-center border-t border-thin pt-3">
-            <span class="text-xs font-mono text-gray-500">Conv: <span class="text-ink font-medium" x-text="t.conviction"></span></span>
-            <span class="text-[10px] text-gray-400" x-text="t.updated"></span>
+            <span class="text-xs text-gray-500">Conv: <span class="font-medium text-ink" x-text="t.conviction"></span></span>
+            <span class="text-[10px] font-mono text-gray-400" x-text="t.updated"></span>
           </div>
         </button>
       </template>
-      <!-- Ghost card -->
-      <div class="border border-dashed border-stone rounded p-5 flex flex-col justify-between min-h-[200px] cursor-pointer hover:border-graphite transition-colors group">
-        <div class="text-gray-400 group-hover:text-gray-600 transition-colors">
-          <i class="ph ph-chat-teardrop text-3xl mb-3 block opacity-50"></i>
-          <p class="text-sm italic leading-relaxed">"European defence suppliers could rerate over the next 3 years…"</p>
-        </div>
-        <span class="text-xs font-mono text-gray-400 group-hover:text-forest transition-colors">Start from a conversation →</span>
-      </div>
     </div>
+
+    <!-- New thesis prompt bar -->
+    <div class="card px-5 py-4 flex items-center gap-4">
+      <i class="ph ph-sparkle text-lg text-gray-300 shrink-0"></i>
+      <p class="text-sm text-gray-400 flex-1">Start a new thesis from a prompt — <span class="italic">"European defence suppliers could rerate over the next 3 years…"</span></p>
+      <button class="text-xs font-mono text-forest hover:underline shrink-0">Start from a conversation →</button>
+    </div>
+
   </div>
 </div>
 
@@ -126,31 +128,28 @@ body { background: #F9F8F5; font-family: 'Inter', sans-serif; color: #151413; }
   <template x-if="activeThesis !== null">
     <div class="flex-1 flex flex-col overflow-hidden">
       <!-- Thesis sub-header -->
-      <div class="bg-white border-b border-thin px-8 pt-4 pb-0 shrink-0">
-        <button @click="view='home'; activeThesis=null" class="section-label flex items-center gap-1 mb-2 hover:text-graphite transition-colors">
-          <i class="ph ph-arrow-left"></i> All Theses
+      <div class="bg-white border-b border-thin px-8 pt-5 pb-0 shrink-0">
+        <button @click="view='home'; activeThesis=null" class="section-label flex items-center gap-1 mb-3 hover:text-graphite transition-colors">
+          <i class="ph ph-arrow-left"></i> All theses
         </button>
-        <div class="flex items-start justify-between mb-3">
+        <div class="flex items-end justify-between mb-4">
           <div>
-            <h1 class="font-serif text-2xl text-graphite leading-tight" x-text="theses[activeThesis].title"></h1>
-            <p class="text-xs italic text-gray-500 mt-1">
-              <i class="ph ph-chat-circle-text text-forest mr-1"></i>
-              "<span x-text="theses[activeThesis].prompt"></span>"
-            </p>
+            <h1 class="font-serif text-2xl text-graphite leading-tight mb-1" x-text="theses[activeThesis].title"></h1>
+            <p class="text-xs text-gray-400" x-text="theses[activeThesis].prompt"></p>
           </div>
-          <div class="flex items-center gap-2 mt-1 shrink-0 ml-6">
-            <span class="tag bg-paper border border-stone">
+          <div class="flex items-center gap-2 shrink-0 ml-6 mb-0.5">
+            <span class="tag bg-paper border border-stone text-gray-600">
               <span class="pulse-dot" :class="theses[activeThesis].pulseCls"></span>
               <span x-text="theses[activeThesis].agentStatus"></span>
             </span>
-            <span class="tag bg-forest/10 text-forest" x-text="'Conviction: ' + theses[activeThesis].conviction"></span>
+            <span class="tag bg-forest/10 text-forest" x-text="'Conv: ' + theses[activeThesis].conviction"></span>
           </div>
         </div>
-        <div class="flex items-center gap-8 border-b border-thin -mb-px overflow-x-auto">
+        <div class="flex items-center gap-7 -mb-px overflow-x-auto">
           <template x-for="tab in innerTabs" :key="tab.id">
             <button @click="innerTab = tab.id"
                     :class="innerTab === tab.id ? 'active' : ''"
-                    class="tab-btn mr-0 shrink-0"
+                    class="tab-btn shrink-0"
                     x-text="tab.label">
             </button>
           </template>
